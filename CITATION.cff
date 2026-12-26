@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you reuse this zero-dependency Web Audio API synthesized studio SFX micro-library, please cite this repository as below."
+title: "web-audio-gameshow-sfx: Zero-Dependency Web Audio API Synthesized Quiz & Buzzer Sound Effects"
+version: 1.0.0
+date-released: 2026-12-26
+license: MIT
+repository-code: "https://github.com/buzzerdeck/web-audio-gameshow-sfx"
+url: "https://buzzerdeck.com/online-buzzer"
+authors:
+  - family-names: "Zhao"
+    given-names: "Richard"
+    affiliation: "BuzzerDeck"
+keywords:
+  - web-audio-api
+  - sound-effects
+  - synthesizer
+  - buzzer-sound
+  - zero-dependency
+  - browser-audio
+  - offline-html

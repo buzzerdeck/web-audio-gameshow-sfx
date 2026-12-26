@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Web Audio Game-Show &amp; Buzzer SFX Soundboard (MIT) — BuzzerDeck</title>
+  <meta name="description" content="Zero-dependency, pure Web Audio API synthesized buzzer and live quiz sound effects. Zero MP3/WAV files, offline-safe, MIT licensed." />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0B0D14; color: #F8FAFC; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 32px 18px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid #1E293B; padding-bottom: 20px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 24px; }
+    .sub { margin: 6px 0 0; color: #94A3B8; font-size: 14px; max-width: 600px; line-height: 1.5; }
+    .nav { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; }
+    .nav a { color: #FACC15; text-decoration: none; font-weight: 600; }
+    .nav a:hover { text-decoration: underline; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 20px; background: #131826; padding: 14px 16px; border-radius: 10px; border: 1px solid #1E293B; }
+    .toolbar label { font-size: 13px; color: #CBD5E1; display: inline-flex; align-items: center; gap: 8px; }
+    .pads { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .pad {
+      text-align: left; padding: 16px; border-radius: 12px; border: 1px solid #263147;
+      background: #131826; color: #F8FAFC; cursor: pointer; transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+    .pad:hover { border-color: #FACC15; }
+    .pad:active { transform: scale(0.98); }
+    .pad-name { font-size: 16px; font-weight: 700; color: #FACC15; margin-bottom: 4px; }
+    .pad-desc { font-size: 13px; color: #CBD5E1; margin-bottom: 8px; line-height: 1.4; }
+    .pad-spec { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: #94A3B8; }
+    .code-box { margin-top: 28px; background: #131826; border: 1px solid #1E293B; border-radius: 10px; padding: 16px; overflow-x: auto; }
+    .code-box h2 { margin: 0 0 10px; font-size: 15px; color: #E2E8F0; }
+    pre { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; color: #E2E8F0; line-height: 1.5; }
+    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #1E293B; font-size: 13px; color: #94A3B8; line-height: 1.6; }
+    footer a { color: #FACC15; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>web-audio-gameshow-sfx (MIT)</h1>
+        <p class="sub">Zero-dependency Web Audio API studio sound synthesizer. Click any pad below to hear synthesized quiz and buzzer tones with zero external MP3/WAV files.</p>
+      </div>
+      <nav class="nav">
+        <a href="https://github.com/buzzerdeck/web-audio-gameshow-sfx">GitHub Repo</a>
+        <a href="https://buzzerdeck.com/online-buzzer">BuzzerDeck Online Buzzer</a>
+        <a href="https://buzzerdeck.com/docs/school-wifi-chromebook-buzzer-guide">School Wi-Fi Guide</a>
+      </nav>
+    </header>
+
+    <div class="toolbar">
+      <label><input type="checkbox" id="muteToggle" /> Mute</label>
+      <label>Volume: <input type="range" id="volRange" min="0" max="1.5" step="0.1" value="1" /> <span id="volVal">1.0x</span></label>
+    </div>
+
+    <div class="pads" id="pads"></div>
+
+    <section class="code-box">
+      <h2>Quick Browser Usage (Zero Audio Asset Files)</h2>
+      <pre>import { playStudioSound, setStudioMuted } from "./src/index.js";
+
+// Trigger inside any user click/tap or live buzzer event:
+playStudioSound("buzz");
+playStudioSound("correct");
+setStudioMuted(false);</pre>
+    </section>
+
+    <footer>
+      Extracted and open-sourced under the MIT License from <a href="https://buzzerdeck.com">BuzzerDeck</a> —
+      a zero-login browser trivia studio and live phone buzzer engine (5 phones free forever, 100 phones with a one-time $9.99 7-Day Party Pass).
+      Try the live buzzer at <a href="https://buzzerdeck.com/online-buzzer">buzzerdeck.com/online-buzzer</a>.
+    </footer>
+  </div>
+
+  <script>
+    const PRESETS = {
+      select: {
+        label: "select",
+        desc: "Clue tile selection chime",
+        steps: [{ type: "triangle", startFreq: 520, endFreq: 680, offset: 0, duration: 0.14, peakGain: 0.11 }]
+      },
+      reveal: {
+        label: "reveal",
+        desc: "Answer card reveal sweep",
+        steps: [{ type: "triangle", startFreq: 587.33, endFreq: 880, offset: 0, duration: 0.22, peakGain: 0.13 }]
+      },
+      buzz: {
+        label: "buzz",
+        desc: "Player smartphone buzzer ring",
+        steps: [
+          { type: "sine", startFreq: 540, endFreq: 810, offset: 0, duration: 0.28, peakGain: 0.16 },
+          { type: "triangle", startFreq: 1080, endFreq: 1080, offset: 0.04, duration: 0.18, peakGain: 0.06 }
+        ]
+      },
+      correct: {
+        label: "correct",
+        desc: "C-major triad positive ding",
+        steps: [
+          { type: "triangle", startFreq: 523.25, endFreq: 523.25, offset: 0, duration: 0.11, peakGain: 0.13 },
+          { type: "triangle", startFreq: 659.25, endFreq: 659.25, offset: 0.09, duration: 0.12, peakGain: 0.13 },
+          { type: "triangle", startFreq: 783.99, endFreq: 783.99, offset: 0.18, duration: 0.24, peakGain: 0.14 }
+        ]
+      },
+      strike: {
+        label: "strike",
+        desc: "Low dual-oscillator wrong-answer buzz",
+        steps: [
+          { type: "sawtooth", startFreq: 155, endFreq: 118, offset: 0, duration: 0.32, peakGain: 0.14 },
+          { type: "square", startFreq: 112, endFreq: 92, offset: 0.02, duration: 0.28, peakGain: 0.06 }
+        ]
+      },
+      lockout: {
+        label: "lockout",
+        desc: "250ms early-buzz lockout alert",
+        steps: [{ type: "square", startFreq: 210, endFreq: 150, offset: 0, duration: 0.14, peakGain: 0.08 }]
+      },
+      tick: {
+        label: "tick",
+        desc: "Crisp countdown second tick",
+        steps: [{ type: "sine", startFreq: 880, endFreq: 660, offset: 0, duration: 0.055, peakGain: 0.07 }]
+      }
+    };
+
+    let ctx = null;
+    function getCtx() {
+      if (!ctx) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtor) ctx = new AudioCtor();
+      }
+      if (ctx && ctx.state === "suspended") void ctx.resume();
+      return ctx;
+    }
+
+    function playPreset(key) {
+      if (document.getElementById("muteToggle").checked) return;
+      const vol = parseFloat(document.getElementById("volRange").value);
+      if (!vol || vol <= 0) return;
+      const audioCtx = getCtx();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      for (const t of PRESETS[key].steps) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const start = now + t.offset;
+        osc.type = t.type;
+        osc.frequency.setValueAtTime(t.startFreq, start);
+        if (t.endFreq !== t.startFreq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, t.endFreq), start + t.duration);
+        }
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(Math.min(1, t.peakGain * vol), start + Math.min(0.012, t.duration * 0.4));
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + t.duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + t.duration + 0.02);
+      }
+    }
+
+    const padsEl = document.getElementById("pads");
+    for (const [key, item] of Object.entries(PRESETS)) {
+      const btn = document.createElement("button");
+      btn.className = "pad";
+      btn.type = "button";
+      const spec = item.steps.map(s => s.type + " " + s.startFreq + "->" + s.endFreq + "Hz (" + Math.round(s.duration * 1000) + "ms)").join(" + ");
+      btn.innerHTML = '<div class="pad-name">' + item.label + '</div><div class="pad-desc">' + item.desc + '</div><div class="pad-spec">' + spec + '</div>';
+      btn.addEventListener("click", function () { playPreset(key); });
+      padsEl.appendChild(btn);
+    }
+
+    document.getElementById("volRange").addEventListener("input", function (e) {
+      document.getElementById("volVal").textContent = parseFloat(e.target.value).toFixed(1) + "x";
+    });
+  </script>
+</body>
+</html>
